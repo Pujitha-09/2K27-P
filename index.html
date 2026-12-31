@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>2027: The Glow Up</title>
+<meta name="claude:search" content="A phone-friendly emerald and gold planner for 2027 with tasks, calendar, water tracker, recipes, weekly meal plan and goal progress.">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#032e24"><link rel="stylesheet" href="extra.css"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+:root{--bg:#032e24;--card:#0a4a39;--gold:#e8c56a;--ink:#fbf6e6;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:12px 12px 90px}
+h1{font:700 27px Georgia,serif;color:var(--gold);margin:6px 0 12px}h2{font:600 18px Georgia,serif;color:var(--gold);margin:0 0 8px}
+section{background:linear-gradient(145deg,#11624a,var(--card) 45%);border:1px solid #e8c56a66;border-radius:18px;padding:14px;margin:0 0 12px}
+input,select,textarea,button{font:inherit;border-radius:10px;border:1px solid #e8c56a77;padding:8px;background:#021f18;color:var(--ink);max-width:100%}
+button{background:var(--gold);color:#17261d;font-weight:600}input[type=checkbox]{accent-color:var(--gold);width:20px;height:20px}
+.r{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.r>.g{flex:1;min-width:120px}small{opacity:.8}
+.w{width:100%;margin:4px 0}.bar{height:9px;background:#021f18;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.glass{width:80px;height:120px;border:3px solid var(--ink);border-top:0;border-radius:0 0 20px 20px;display:flex;align-items:flex-end;overflow:hidden}.glass i{width:100%;background:#6fd6e8;transition:height .4s}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#021f18;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--ink);font-size:12px;padding:8px 0}nav .on{color:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{background:#021f18;color:var(--ink);padding:8px 0}.cal .h{background:var(--gold);color:#17261d}.cal .s{outline:2px solid #fff}
+pre{white-space:pre-wrap;font:inherit}
+</style></head><body><h1>2027: The Glow Up</h1><main id="m"></main><nav id="n"></nav><script>
+const K='glow2027',$=id=>document.getElementById(id);
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);let T=iso(new Date());
+let S={notes:[],days:{},money:[],weights:[],plan:{},quit:{},recipes:[
+{t:'Egg bhurji with 2 rotis',k:420,p:19,f:18,i:'2 eggs\n2 rotis\n1 onion\n1 tomato\n2 tsp oil',s:'Saute onion and tomato. Add eggs, salt and chilli, scramble until cooked. Serve with rotis.'},
+{t:'Chicken curry with rice',k:650,p:35,f:20,i:'120 g chicken\n1.5 cups cooked rice\n1 onion\n1 tomato\nginger garlic paste\n3 tsp oil',s:'Fry onion, paste and tomato. Add chicken and spices, cover and cook 25 minutes until fully done. Serve with rice.'},
+{t:'Banana peanut smoothie',k:420,p:12,f:17,i:'2 bananas\n35 g roasted peanuts\n200 ml coconut water',s:'Blend until smooth.'},
+{t:'Egg fried rice with capsicum',k:520,p:20,f:18,i:'2 eggs\n1.5 cups cooked rice\n1 capsicum\n2 tsp oil',s:'Stir fry capsicum, scramble eggs, toss in rice and seasoning.'}]};
+let ok=true;try{const x=localStorage.getItem(K);if(x)S=JSON.parse(x)}catch(e){ok=false}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){ok=false}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=()=>S.days[T]||(S.days[T]={w:0,h:{}});
+const G={Income:/income|business|client|earn|automat|sell|freelanc/i,Abroad:/german|italy|abroad|visa|passport|universit|ielts|course|sop|appl/i,Health:/eat|meal|protein|weight|exercise|workout|walk|cook/i,'Glow and sleep':/skin|sleep|sunscreen|water|bed/i};
+const H=['Wake at 7 AM','Protein in every meal','Vitamin C fruit','Morning skincare + sunscreen','Night skincare','30 min income or abroad work','Exercises done','In bed by 10:30 PM'];
+const EX=['Wrist circles: 10 each way','Fist squeeze and finger spread: 2 × 15','Palm press (prayer hold): 3 × 20 sec','Towel wringing: 2 × 10 each way','Wall push-ups: 2 × 8','Chair sit-to-stand: 2 × 10','Glute bridges: 2 × 12'];
+let tab='Today',sel=T,open=null;
+function parse(x){const d=new Date();let m;const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+if(/tomorrow/i.test(x))d.setDate(d.getDate()+1);else if(/today/i.test(x));else if(m=x.match(/\b(\d{1,2})\/(\d{1,2})\b/)){d.setMonth(m[2]-1,+m[1]);if(iso(d)<T)d.setFullYear(d.getFullYear()+1)}
+else{const i=days.findIndex(n=>x.toLowerCase().includes(n));if(i<0)return'';d.setDate(d.getDate()+((i-d.getDay()+7)%7||7))}return iso(d)}
+const goal=x=>Object.keys(G).find(k=>G[k].test(x))||'Other';
+const task=(n,i)=>`<div class="r"><input type="checkbox" ${n.done?'checked':''} onchange="S.notes[${i}].done=this.checked;go()"><span class="g">${esc(n.t)}<br><small>${n.d||'No date'}, ${n.g}</small></span><button onclick="S.notes.splice(${i},1);go()" aria-label="Delete">×</button></div>`;
+const list=f=>S.notes.map((n,i)=>f(n)?task(n,i):'').join('')||'<small>Nothing here yet.</small>';
+const checks=a=>a.map(h=>`<label class="r"><input type="checkbox" ${day().h[h]?'checked':''} onchange="day().h['${h}']=this.checked;go()"><span class="g">${h}</span></label>`).join('');
+const bar=(n,p)=>`<div class="r"><span class="g">${n}</span>${p}%</div><div class="bar"><i style="width:${p}%"></i></div>`;
+const sec=(h,b)=>`<section><h2>${h}</h2>${b}</section>`;
+const num=(k,l)=>`<label class="r"><span class="g">${l}</span><input type="number" style="width:110px" value="${day()[k]||''}" onchange="day().${k}=+this.value;go()"></label>`;
+function addNote(){const x=$('note').value.trim();if(!x)return;S.notes.push({t:x,d:$('nd').value||parse(x),g:$('ng').value||goal(x)});go()}
+function addR(){const t=$('rt').value.trim();if(!t)return;const r={t,i:$('ri').value,s:$('rs').value,k:+$('rk').value,p:+$('rp').value,f:+$('rf').value};if(open==null)S.recipes.push(r);else S.recipes[open]=r;open=null;go()}
+function show(i){open=i;tab='Meals';go();$('rt').scrollIntoView()}
+function views(){const d=day();
+if(tab=='Today')return sec('Quick note',`<input id="note" class="w" placeholder="Apply for passport Friday"><div class="r"><input type="date" id="nd"><select id="ng"><option value="">Auto goal</option>${[...Object.keys(G),'Other'].map(g=>`<option>${g}</option>`)}</select><button onclick="addNote()">Add note</button></div>`)
++sec('Today and overdue',list(n=>n.d&&n.d<=T&&(!n.done||n.d==T)))
++sec('Water',`<div class="r"><div class="glass"><i style="height:${Math.min(100,d.w/8*100)}%"></i></div><div class="g">${d.w} of 8 glasses (250 ml each)<div class="r"><button onclick="day().w++;day().at=Date.now();go()">+ Glass</button><button onclick="day().w=Math.max(0,day().w-1);go()">Undo</button></div></div></div>${d.w<8&&(!d.at||Date.now()-d.at>36e5)?'<b>Time to drink a glass of water.</b>':''}`)
++sec('Habits',checks(H))+sec('Wrist and strength',checks(EX)+'<small>Go gently and stop if it hurts. Food plus training builds muscle; wrist bone size won’t change.</small>')
++sec('Sleep and steps',num('sl','Hours slept')+num('st','Steps (start with 5,000)'));
+if(tab=='Calendar'){const c=new Date(sel+'T12:00'),y=c.getFullYear(),mo=c.getMonth(),mv=n=>iso(new Date(y,mo+n,1,12));
+return sec(c.toLocaleString('en',{month:'long',year:'numeric'}),`<div class="r"><button onclick="sel='${mv(-1)}';go()">Previous</button><button onclick="sel='${mv(1)}';go()">Next</button></div><div class="cal">${[...'SMTWTFS'].map(x=>`<b>${x}</b>`).join('')}${'<span></span>'.repeat(new Date(y,mo,1).getDay())}${Array.from({length:new Date(y,mo+1,0).getDate()},(_,i)=>{const k=iso(new Date(y,mo,i+1,12));return`<button class="${S.notes.some(n=>n.d==k)?'h':''} ${k==sel?'s':''}" onclick="sel='${k}';go()">${i+1}</button>`}).join('')}</div>`)+sec(sel,list(n=>n.d==sel))+sec('All notes',list(()=>true))}
+if(tab=='Meals'){const r=open==null?{}:S.recipes[open];
+return sec('Weekly meal plan','<small>Set your daily targets in Me. Recipe figures are estimates.</small>'+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(w=>{let k=0,p=0,f=0;const rows=['Breakfast','Lunch','Snack','Dinner'].map(s=>{const key=w+s,x=S.recipes[S.plan[key]];if(x){k+=x.k;p+=x.p;f+=x.f}return`<div class="r"><span style="width:70px">${s}</span><select class="g" onchange="S.plan['${key}']=this.value;go()"><option value="">Choose</option>${S.recipes.map((q,i)=>`<option value="${i}" ${x===q?'selected':''}>${esc(q.t)}</option>`)}</select></div>`+(x?x.i.split('\n').filter(Boolean).map(g=>`<button style="margin:2px;font-size:12px" onclick="show(${S.plan[key]})">${esc(g)}</button>`).join(''):'')}).join('');return`<details ${w==new Date().toLocaleDateString('en',{weekday:'long'})?'open':''}><summary class="r"><b>${w}</b> ${k} kcal, ${p} g protein, ${f} g fat</summary>${rows}</details>`}).join(''))
++sec(open==null?'My meals: add a recipe':'Recipe: '+esc(r.t),`<input id="rt" class="w" placeholder="Title" value="${esc(r.t||'')}"><textarea id="ri" class="w" rows="5" placeholder="Ingredients, one per line">${esc(r.i||'')}</textarea><textarea id="rs" class="w" rows="5" placeholder="Method">${esc(r.s||'')}</textarea><div class="r">${[['rk','kcal','k'],['rp','protein g','p'],['rf','fat g','f']].map(a=>`<input id="${a[0]}" type="number" style="width:90px" placeholder="${a[1]}" value="${r[a[2]]||''}">`).join('')}<button onclick="addR()">Save recipe</button></div>`)
++sec('Saved recipes',S.recipes.map((q,i)=>`<div class="r"><button onclick="show(${i})">${esc(q.t)}</button></div>`).join(''))}
+if(tab=='Goals'){const m=S.money.filter(x=>x.d.slice(0,7)==T.slice(0,7)).reduce((a,x)=>a+x.v,0);
+return sec('Progress from your notes',Object.keys(G).map(g=>{const a=S.notes.filter(n=>n.g==g),z=a.filter(n=>n.done).length;return bar(`${g} (${z}/${a.length} tasks)`,a.length?Math.round(z/a.length*100):0)}).join(''))
++sec('Weight',weightBox())+sec('Income this month',incomeBox(m))+sec('Days without',['Late sleep','Skipping water','Skipping meals'].map(q=>{const s=S.quit[q]||(S.quit[q]=T);return`<div class="r"><span class="g">${q}: ${Math.round((new Date(T)-new Date(s))/864e5)} days</span><button onclick="S.quit['${q}']=T;go()">Reset</button></div>`}).join(''))
++sec('Weekly review',['Wins','What got in the way','Top 3 for next week'].map((q,i)=>`<textarea class="w" rows="2" placeholder="${q}" onchange="S['rev${i}']=this.value;save()">${esc(S['rev'+i]||'')}</textarea>`).join(''))}}
+function go(){T=iso(new Date());save();$('m').innerHTML=(ok?'':'<p>Saving is blocked in this browser.</p>')+views();$('n').innerHTML=['Today','Calendar','Meals','Goals'].map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';open=null;go();scrollTo(0,0)">${t}</button>`).join('')}
+setInterval(()=>{if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))go()},6e4);
+</script><script src="extra.js"></script></body></html>
